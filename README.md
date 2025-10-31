@@ -75,7 +75,7 @@ All command-line arguments can also be specified using environment variables wit
 
 ```bash
 export PROXY_OLLAMA_PORT=3001
-export PROXY_OLLAMA_URL="http://localhost:11434"
+export PROXY_OLLAMA_URL="localhost:11434"
 export PROXY_OLLAMA_API_KEY="your-secret-key"
 export PROXY_OLLAMA_ALLOWED_IPS="127.0.0.1,192.168.1.5"
 export PROXY_OLLAMA_HTTPS=true
@@ -95,7 +95,7 @@ cargo run
 | Option | Description |
 |--------|-------------|
 | `--port` | Port to listen on (default: 3001) |
-| `--ollama-url` | Ollama server URL (default: <http://localhost:11434>) |
+| `--ollama-url` | Ollama server URL (default: <localhost:11434>) |
 | `--log-file` | Output log file (if not specified, logs go to stdout only) |
 | `--api-key` | API key required for model management endpoints |
 | `--allowed-ips` | List of allowed IP addresses (comma-separated) |
