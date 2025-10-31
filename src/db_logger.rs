@@ -8,6 +8,8 @@ use std::sync::Arc;
 
 #[cfg(feature = "database-logging")]
 use sqlx::{sqlite::SqlitePool, Pool, Sqlite};
+#[cfg(feature = "database-logging")]
+use std::path::Path;
 
 /// Database logger implementation for SQLite
 #[derive(Clone)]
@@ -36,6 +38,12 @@ impl DbLogger {
         #[cfg(feature = "database-logging")]
         {
             if let Some(url) = db_url {
+                // Ensure the database directory exists
+                if let Err(e) = Self::ensure_database_directory(&url) {
+                    eprintln!("Failed to create database directory: {e}");
+                    return Self { pool: None };
+                }
+
                 match SqlitePool::connect(&url).await {
                     Ok(pool) => {
                         // Create tables if they don't exist
@@ -81,6 +89,31 @@ impl DbLogger {
         )
         .execute(pool)
         .await?;
+
+        Ok(())
+    }
+
+    #[cfg(feature = "database-logging")]
+    fn ensure_database_directory(url: &str) -> Result<(), Box<dyn std::error::Error>> {
+        // Extract the file path from SQLite URL
+        // SQLite URLs are in the format: sqlite:filename.db (relative) or sqlite:/path/to/database.db (absolute)
+        let path = if url.starts_with("sqlite:") {
+            &url[7..]  // Remove "sqlite:"
+        } else {
+            return Ok(()); // Not a file-based SQLite URL
+        };
+
+        // Ensure the parent directory exists
+        if let Some(parent) = Path::new(path).parent() {
+            if !parent.exists() {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+
+        // Ensure the database file exists by creating it if necessary
+        if !Path::new(path).exists() {
+            std::fs::File::create(path)?;
+        }
 
         Ok(())
     }

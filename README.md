@@ -107,6 +107,12 @@ cargo run
 | `--max-log-files` | Maximum number of rotated log files to keep (default: 0, unlimited) |
 | `--db-url` | Database URL for request/response logging in SQLite format (e.g., "sqlite:logs.db") |
 
+## AS Docker Container
+Build the image and run it
+```sh
+docker build -t ollama-proxy .
+docker run -p 3001:3001 -v path/to/persistent/logs:/data ollama-proxy --db-url="sqlite:/data/logs.db"
+
 ## API Endpoints
 
 Documentation for all API endpoints is available at the root URL (e.g., `http://localhost:3001/` or `https://localhost:3001/`).
@@ -136,3 +142,4 @@ Database logging is a compiled feature that can be disabled at build time by exc
 ```bash
 cargo build --no-default-features
 ```
+
